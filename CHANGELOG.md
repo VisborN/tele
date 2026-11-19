@@ -11,6 +11,11 @@ Older releases are at <https://github.com/sorokin-vladimir/tele/releases>.
 
 ## [Unreleased]
 
+### Changed
+
+- The details blocks of a rich message start collapsed, showing their title
+  only; `z` expands or collapses them for the open chat (#NNN).
+
 ## [2.1.8] - 2026-12-13
 
 ### Added
