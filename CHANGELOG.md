@@ -16,6 +16,11 @@ Older releases are at <https://github.com/sorokin-vladimir/tele/releases>.
 - A private chat with a bot that has topics (threaded mode) opens through
   its topic list, as a forum does, including from the bot's profile. Its
   read and typing updates name the topic they belong to (#371).
+- Private chats with forum-enabled bots (`BotForumView`) list their topics as
+  separate rows directly under the bot in `[1] Chats` so switching topics
+  keeps the chat list visible, while selecting the bot itself or any forum's
+  `All` entry opens one chronological feed across all topics and topicless
+  messages (#371).
 
 ## [2.1.8] - 2026-12-13
 
