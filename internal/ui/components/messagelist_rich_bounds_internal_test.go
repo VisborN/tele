@@ -114,12 +114,12 @@ func TestRichItemHeight_MatchesRenderAndStaysWithinWidth(t *testing.T) {
 // A long channel reference and the unsupported-content placeholder wrap to the
 // width they are given, as a paragraph does.
 func TestRichBlockLines_ChannelAndUnsupportedWrap(t *testing.T) {
-	rows := richBlockLines(&domain.RichBlock{Kind: domain.RichChannel, ChannelTitle: strings.Repeat("Anton Channel ", 6)}, 20, 0)
+	rows := richBlockLines(&domain.RichBlock{Kind: domain.RichChannel, ChannelTitle: strings.Repeat("Anton Channel ", 6)}, 20, 0, false)
 	require.Greater(t, len(rows), 1)
 	for _, row := range rows {
 		assert.LessOrEqual(t, xansi.StringWidth(row), 20)
 	}
-	rows = richBlockLines(&domain.RichBlock{Kind: domain.RichUnsupported}, 8, 0)
+	rows = richBlockLines(&domain.RichBlock{Kind: domain.RichUnsupported}, 8, 0, false)
 	require.Greater(t, len(rows), 1)
 	for _, row := range rows {
 		assert.LessOrEqual(t, xansi.StringWidth(row), 8)
