@@ -47,12 +47,28 @@ func convertRichBlock(b tg.PageBlockClass) domain.RichBlock {
 		return domain.RichBlock{Kind: domain.RichParagraph, Text: convertRichText(v.Text)}
 	case *tg.PageBlockTitle:
 		return domain.RichBlock{Kind: domain.RichHeading, Level: 1, Text: convertRichText(v.Text)}
+	case *tg.PageBlockHeading1:
+		return domain.RichBlock{Kind: domain.RichHeading, Level: 1, Text: convertRichText(v.Text)}
 	case *tg.PageBlockHeader:
+		return domain.RichBlock{Kind: domain.RichHeading, Level: 2, Text: convertRichText(v.Text)}
+	case *tg.PageBlockHeading2:
 		return domain.RichBlock{Kind: domain.RichHeading, Level: 2, Text: convertRichText(v.Text)}
 	case *tg.PageBlockSubheader:
 		return domain.RichBlock{Kind: domain.RichHeading, Level: 3, Text: convertRichText(v.Text)}
+	case *tg.PageBlockHeading3:
+		return domain.RichBlock{Kind: domain.RichHeading, Level: 3, Text: convertRichText(v.Text)}
 	case *tg.PageBlockKicker:
 		return domain.RichBlock{Kind: domain.RichHeading, Level: 4, Text: convertRichText(v.Text)}
+	case *tg.PageBlockHeading4:
+		return domain.RichBlock{Kind: domain.RichHeading, Level: 4, Text: convertRichText(v.Text)}
+	case *tg.PageBlockHeading5:
+		return domain.RichBlock{Kind: domain.RichHeading, Level: 5, Text: convertRichText(v.Text)}
+	case *tg.PageBlockHeading6:
+		return domain.RichBlock{Kind: domain.RichHeading, Level: 6, Text: convertRichText(v.Text)}
+	case *tg.PageBlockThinking:
+		// A model's reasoning reads as a quotation of itself: the text it
+		// thought, set apart from the answer.
+		return domain.RichBlock{Kind: domain.RichBlockquote, Text: convertRichText(v.Text)}
 	case *tg.PageBlockSubtitle:
 		return domain.RichBlock{Kind: domain.RichSubtitle, Text: convertRichText(v.Text)}
 	case *tg.PageBlockFooter:
@@ -334,6 +350,9 @@ func convertRichText(rt tg.RichTextClass) domain.RichText {
 	case *tg.TextDate:
 		// TextDate shows a date/time formatted per its flag set. Tele shows the
 		// plain child text; the flags decide nothing the terminal can draw.
+		return convertRichText(v.Text)
+	case *tg.TextDiff:
+		// A diff carries the text as it stands; what it replaced is history.
 		return convertRichText(v.Text)
 	default:
 		return domain.RichText{}

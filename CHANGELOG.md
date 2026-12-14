@@ -11,6 +11,12 @@ Older releases are at <https://github.com/sorokin-vladimir/tele/releases>.
 
 ## [Unreleased]
 
+### Fixed
+
+- The headings of a rich message show as headings whichever way Telegram
+  names their level, a model's thinking shows as a quote, and a rich message
+  that arrives without its plain text reads from its blocks (#NNN).
+
 ## [2.1.8] - 2026-12-13
 
 ### Added

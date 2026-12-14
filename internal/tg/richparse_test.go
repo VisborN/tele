@@ -251,3 +251,79 @@ func TestConvertMessage_PlainMessageHasNoRich(t *testing.T) {
 	require.True(t, ok)
 	assert.Nil(t, msg.Rich)
 }
+
+// pageBlockHeading1 … pageBlockHeading6 are the layers' own heading levels,
+// beside the older title, header, subheader and kicker names for the same
+// depths; pageBlockThinking is a model's reasoning, shown as a quote, and its
+// textDiff carries the thought in text.
+func TestConvertRichMessage_HeadingLevelsThinkingAndDiff(t *testing.T) {
+	rich := convertRichMessage(&tg.RichMessage{
+		Blocks: []tg.PageBlockClass{
+			&tg.PageBlockHeading1{Text: &tg.TextPlain{Text: "H1"}},
+			&tg.PageBlockHeading2{Text: &tg.TextPlain{Text: "H2"}},
+			&tg.PageBlockHeading3{Text: &tg.TextPlain{Text: "H3"}},
+			&tg.PageBlockHeading4{Text: &tg.TextPlain{Text: "H4"}},
+			&tg.PageBlockHeading5{Text: &tg.TextPlain{Text: "H5"}},
+			&tg.PageBlockHeading6{Text: &tg.TextPlain{Text: "H6"}},
+			&tg.PageBlockThinking{Text: &tg.TextDiff{
+				OldText: &tg.TextPlain{Text: "old"},
+				Text:    &tg.TextPlain{Text: "thought"},
+			}},
+		},
+	})
+	require.NotNil(t, rich)
+	require.Len(t, rich.Blocks, 7)
+	for lvl := 1; lvl <= 6; lvl++ {
+		blk := rich.Blocks[lvl-1]
+		assert.Equal(t, domain.RichHeading, blk.Kind)
+		assert.Equal(t, lvl, blk.Level)
+	}
+	assert.Equal(t, domain.RichBlockquote, rich.Blocks[6].Kind)
+	assert.Equal(t, "thought", rich.Blocks[6].Text.Plain())
+}
+
+// Telegram sends a plain rendering beside the blocks, but a message is readable
+// without it: the blocks are laid out as text, a block a line.
+func TestConvertMessage_EmptyMessageFallsBackToRichPlain(t *testing.T) {
+	raw := &tg.Message{
+		ID:     8,
+		PeerID: &tg.PeerUser{UserID: 10},
+		Date:   1700000000,
+	}
+	raw.SetRichMessage(tg.RichMessage{
+		Blocks: []tg.PageBlockClass{
+			&tg.PageBlockHeading2{Text: &tg.TextPlain{Text: "Summary"}},
+			&tg.PageBlockParagraph{Text: &tg.TextPlain{Text: "Line one"}},
+			&tg.PageBlockList{Items: []tg.PageListItemClass{
+				&tg.PageListItemText{Text: &tg.TextPlain{Text: "Item A"}},
+			}},
+			&tg.PageBlockTable{Rows: []tg.PageTableRow{{Cells: []tg.PageTableCell{
+				{Text: &tg.TextPlain{Text: "Col1"}},
+				{Text: &tg.TextPlain{Text: "Col2"}},
+			}}}},
+		},
+	})
+	msg, ok := convertMessage(raw, 10)
+	require.True(t, ok)
+	require.NotNil(t, msg.Rich)
+	assert.Equal(t, "Summary\nLine one\nItem A\nCol1 | Col2", msg.Text)
+}
+
+// With the plain rendering present, it stands: the fallback is for its absence.
+func TestConvertMessage_RichMessageKeepsTelegramsPlainText(t *testing.T) {
+	raw := &tg.Message{
+		ID:     9,
+		PeerID: &tg.PeerUser{UserID: 10},
+		Date:   1700000000,
+	}
+	raw.SetRichMessage(tg.RichMessage{
+		Blocks: []tg.PageBlockClass{
+			&tg.PageBlockParagraph{Text: &tg.TextPlain{Text: "Line one"}},
+		},
+	})
+	raw.Message = "Telegram's own rendering"
+	msg, ok := convertMessage(raw, 10)
+	require.True(t, ok)
+	require.NotNil(t, msg.Rich)
+	assert.Equal(t, "Telegram's own rendering", msg.Text)
+}

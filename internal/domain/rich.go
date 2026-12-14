@@ -132,7 +132,7 @@ const (
 type RichBlock struct {
 	Kind   RichBlockKind
 	Text   RichText    // the block's own rich text (paragraph, headings, quotes, …)
-	Level  int         // heading depth for RichHeading: 1 title … 4 kicker
+	Level  int         // heading depth for RichHeading: 1 title … 4 kicker, 5 and 6 as 4
 	Blocks []RichBlock // nested content (details body, blockquote bodies, collage/slideshow items)
 
 	// List blocks.
@@ -186,4 +186,85 @@ type RichMessage struct {
 // back to the classic text path rather than draw an empty bubble.
 func (r *RichMessage) HasContent() bool {
 	return r != nil && len(r.Blocks) > 0
+}
+
+// Plain renders the blocks as plain text, a block a line, for the places that
+// read a message's text: a snippet, a notification, a copy. It is the fallback
+// for a rich message that arrived without Telegram's plain rendering.
+func (r *RichMessage) Plain() string {
+	if r == nil {
+		return ""
+	}
+	var lines []string
+	for i := range r.Blocks {
+		if s := r.Blocks[i].plain(); s != "" {
+			lines = append(lines, s)
+		}
+	}
+	return strings.Join(lines, "\n")
+}
+
+// plain renders one block and what nests in it. A table is a line a row, its
+// cells joined by " | ", the way a terminal would show it.
+func (b RichBlock) plain() string {
+	var parts []string
+	for _, t := range []RichText{b.Title, b.Text, b.Author} {
+		if s := strings.TrimSpace(t.Plain()); s != "" {
+			parts = append(parts, s)
+		}
+	}
+	if s := strings.TrimSpace(b.ChannelTitle); s != "" {
+		parts = append(parts, s)
+	}
+	for _, nested := range b.Blocks {
+		if s := nested.plain(); s != "" {
+			parts = append(parts, s)
+		}
+	}
+	for _, item := range b.Items {
+		if s := item.plain(); s != "" {
+			parts = append(parts, s)
+		}
+	}
+	for _, row := range b.Rows {
+		var cells []string
+		for _, c := range row {
+			if s := strings.TrimSpace(c.Text.Plain()); s != "" {
+				cells = append(cells, s)
+			}
+		}
+		if len(cells) > 0 {
+			parts = append(parts, strings.Join(cells, " | "))
+		}
+	}
+	for _, a := range b.Articles {
+		if s := strings.TrimSpace(a.Title); s != "" {
+			parts = append(parts, s)
+		} else if s := strings.TrimSpace(a.URL); s != "" {
+			parts = append(parts, s)
+		}
+	}
+	if s := strings.TrimSpace(b.Caption.Plain()); s != "" {
+		parts = append(parts, s)
+	}
+	if len(parts) == 0 {
+		if s := strings.TrimSpace(b.URL); s != "" {
+			parts = append(parts, s)
+		}
+	}
+	return strings.Join(parts, "\n")
+}
+
+// plain renders a list item: its own text, or what nests in it.
+func (it RichItem) plain() string {
+	if s := strings.TrimSpace(it.Text.Plain()); s != "" {
+		return s
+	}
+	var parts []string
+	for _, nested := range it.Blocks {
+		if s := nested.plain(); s != "" {
+			parts = append(parts, s)
+		}
+	}
+	return strings.Join(parts, "\n")
 }
