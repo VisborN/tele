@@ -36,6 +36,9 @@ Older releases are at <https://github.com/sorokin-vladimir/tele/releases>.
   that arrives without its plain text reads from its blocks (#NNN).
 - A long channel reference in a rich message wraps inside its bubble instead
   of running past the border (#NNN).
+- Scrolling up into a message taller than the chat pane moves what is on
+  screen by the two rows that enter, as it does for any message, instead of
+  jumping a whole pane up to the bottom of the tall one (#NNN).
 
 ## [2.1.8] - 2026-12-13
 
