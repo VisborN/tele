@@ -357,6 +357,10 @@ func convertMessage(raw tg.MessageClass, chatID int64) (domain.Message, bool) {
 		// plain rendering too, and every snippet reads it — while Rich holds the
 		// structure for the bubble to draw.
 		out.Rich = convertRichMessage(&rich)
+		if out.Text == "" {
+			// No plain rendering came along: the blocks are the text.
+			out.Text = out.Rich.Plain()
+		}
 	}
 	return out, true
 }

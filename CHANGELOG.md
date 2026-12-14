@@ -26,6 +26,11 @@ Older releases are at <https://github.com/sorokin-vladimir/tele/releases>.
 
 - Titles and snippets with VS16 emoji, such as `⚙️`, are cut and padded by
   the same width rule, so their right borders stay aligned (#374).
+- The headings of a rich message show as headings whichever way Telegram
+  names their level, a model's thinking shows as a quote, and a rich message
+  that arrives without its plain text reads from its blocks (#NNN).
+- A long channel reference in a rich message wraps inside its bubble instead
+  of running past the border (#NNN).
 
 ## [2.1.8] - 2026-12-13
 
