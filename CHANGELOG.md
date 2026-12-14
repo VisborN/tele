@@ -11,6 +11,11 @@ Older releases are at <https://github.com/sorokin-vladimir/tele/releases>.
 
 ## [Unreleased]
 
+### Changed
+
+- The details blocks of a rich message start collapsed, showing their title
+  only; `z` expands or collapses them for the open chat (#NNN).
+
 ### Fixed
 
 - The headings of a rich message show as headings whichever way Telegram

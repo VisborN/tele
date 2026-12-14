@@ -80,6 +80,7 @@ var defaultLabels = map[Action]Label{
 	ActionOpenExternal:     {Short: "open ext", Long: "open externally"},
 	ActionPlayVoice:        {Short: "play"},
 	ActionDownloadFile:     {Short: "download"},
+	ActionToggleDetails:    {Short: "details", Long: "expand or collapse details blocks"},
 	ActionCopyMessage:      {Short: "copy"},
 	ActionCopyWithNames:    {Short: "copy with names", Long: "copy the selected messages with times and names"},
 	ActionVisualSelect:     {Short: "range", Long: "select a range of messages"},

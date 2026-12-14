@@ -66,6 +66,7 @@ The chat list keys move through them.
 | `y`       | Copy the selected message's text |
 | `V`       | Visual mode: select a range of messages (see below) |
 | `m`       | Visual mode: select messages one by one (see below) |
+| `z`       | Expand or collapse the details blocks of rich messages |
 | `g`       | Jump to original (for replies), however old |
 | `o`       | Open / view media: photo in the OS viewer, video inline (Kitty + ffmpeg) or in the system player |
 | `O`       | Open the selected video in the external player |
