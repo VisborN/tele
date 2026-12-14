@@ -22,6 +22,11 @@ Older releases are at <https://github.com/sorokin-vladimir/tele/releases>.
   `All` entry opens one chronological feed across all topics and topicless
   messages (#371).
 
+### Changed
+
+- The details blocks of a rich message start collapsed, showing their title
+  only; `z` expands or collapses them for the open chat (#NNN).
+
 ### Fixed
 
 - Titles and snippets with VS16 emoji, such as `⚙️`, are cut and padded by
